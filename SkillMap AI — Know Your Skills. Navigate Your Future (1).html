@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkillMap AI — Know Your Skills. Navigate Your Future.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7fafb;--fg:#090a0b;--mute:rgba(9,10,11,.45);--line:#dfe5e9;--cont:rgba(9,10,11,.08);--panel:#090a0b;--pfg:#fff;--pmute:#b6c1c8;--acc:#02d2e3;--card:#fff;--fd:"Oswald",Impact,sans-serif;--fs:"Space Grotesk",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d12;--fg:#f4f8fa;--mute:rgba(244,248,250,.5);--line:#232733;--cont:rgba(255,255,255,.07);--panel:#14171f;--card:#12151c}}
+:root[data-theme="dark"]{--bg:#0b0d12;--fg:#f4f8fa;--mute:rgba(244,248,250,.5);--line:#232733;--cont:rgba(255,255,255,.07);--panel:#14171f;--card:#12151c}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--fs);text-transform:uppercase;letter-spacing:-.01em;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3{font-family:var(--fd);font-weight:700;line-height:.95;margin:0}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit;text-transform:uppercase}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.5rem;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.logo{font-family:var(--fd);font-weight:700;font-size:1.3rem;display:flex;align-items:center;gap:.55rem}.logo svg{width:38px;height:38px;flex:none}.logo{gap:.7rem}.wm{display:flex;flex-direction:column;gap:.28rem}.wm b{font:700 1.4rem/1 var(--fd);letter-spacing:.05em;display:flex;align-items:center}.wm em{font:700 .6rem/1 var(--fs);font-style:normal;letter-spacing:.1em;margin-left:.5rem;padding:.2rem .3rem;border:1px solid var(--acc);color:var(--acc)}.wm small{font:500 .5rem/1 var(--fs);letter-spacing:.14em;color:var(--mute);white-space:nowrap}@media(max-width:700px){.wm small{display:none}}.logo i{color:var(--acc);font-style:normal}
+nav{display:flex;gap:1.6rem;font-size:.85rem;overflow-x:auto}nav a{padding:.3rem 0;white-space:nowrap;transition:color .15s}nav a:hover,nav a.on{color:var(--acc)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 1.5rem}
+.view{display:none}.view.on{display:block}
+.hero{position:relative;overflow:hidden;min-height:78vh;display:flex;align-items:center}
+canvas.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr 1fr;gap:2rem;align-items:center;padding-top:2rem;padding-bottom:3rem}
+.eyebrow{font-size:.75rem;color:var(--acc);font-weight:500;margin-bottom:1rem}
+h1{font-size:clamp(2.6rem,7vw,6rem)}h2{font-size:clamp(2rem,4.5vw,3.4rem)}
+.sub{margin:1.4rem 0;max-width:30rem;font-size:.9rem;line-height:1.3}
+.rv span{display:inline-block;opacity:0;margin-right:.28em}
+.btn{display:inline-flex;align-items:center;gap:.8rem;padding:.9rem 1.4rem;border:1px solid var(--acc);background:var(--panel);color:var(--acc);cursor:pointer;clip-path:polygon(0 0,100% 0,100% 76%,95% 100%,0 100%);transition:background .25s,color .25s}
+.btn:hover{background:var(--acc);color:#090a0b}.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.sm{padding:.5rem .9rem;font-size:.75rem}
+.map{width:100%;height:auto;max-height:420px}
+.map text{font:500 11px var(--fs);fill:var(--fg)}
+.dark{background:var(--panel);color:var(--pfg);position:relative;padding:7rem 0 5rem}
+.dark canvas.seam{position:absolute;left:0;top:0;width:100%;height:34vh;pointer-events:none}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;margin-top:2.5rem;background:#2a2d36}
+.step{background:var(--panel);padding:1.6rem}.step b{font:700 2.4rem var(--fd);color:var(--acc);display:block;margin-bottom:.8rem}
+.step p,.note{font-size:.78rem;line-height:1.35;color:var(--pmute);margin:.5rem 0 0}
+section.pad{padding:3.5rem 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem}
+.card{background:var(--card);border:1px solid var(--line);padding:1.3rem;position:relative}
+.card h3{font-size:1.5rem;margin-bottom:.4rem}.card p{font-size:.78rem;line-height:1.35;color:var(--mute);margin:.3rem 0}
+.banner{border:1px solid var(--acc);padding:.7rem 1rem;font-size:.72rem;margin:1rem 0;background:color-mix(in srgb,var(--acc) 8%,transparent)}
+form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}
+label{display:flex;flex-direction:column;gap:.4rem;font-size:.7rem;color:var(--mute)}
+input,select,textarea{background:var(--card);border:1px solid var(--line);padding:.8rem;color:var(--fg);outline:none;font-size:.85rem}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}textarea{min-height:200px;resize:vertical;text-transform:none}
+.full{grid-column:1/-1}.err{color:#ff6b00;font-size:.72rem;min-height:1em}
+.row{margin:.8rem 0}.row .top{display:flex;justify-content:space-between;font-size:.74rem;gap:.5rem}
+.bar{height:5px;background:var(--line);margin-top:.35rem}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .8s cubic-bezier(.2,0,0,1)}
+.bar i.hi{background:#ff6b00}.bar i.md{background:#8b7cff}
+.badge{font-size:.62rem;padding:.15rem .45rem;border:1px solid var(--acc);color:var(--acc);white-space:nowrap}
+.row small{display:block;font-size:.68rem;color:var(--mute);text-transform:none;margin-top:.25rem;line-height:1.3}
+select.st{padding:.3rem;font-size:.68rem}
+.big{font:700 clamp(4rem,10vw,7rem) var(--fd);color:var(--acc);line-height:.9}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}.chip{font-size:.68rem;padding:.25rem .55rem;border:1px solid var(--line)}
+.chip.ok{border-color:var(--acc);color:var(--acc)}.chip.no{border-color:#ff6b00;color:#ff6b00}.chip.pt{border-color:#8b7cff;color:#8b7cff}
+table{width:100%;border-collapse:collapse;font-size:.72rem;text-transform:none}td,th{border-top:1px solid var(--line);padding:.6rem;text-align:left;vertical-align:top}th{text-transform:uppercase;color:var(--mute);font-weight:500}
+.load{display:none;padding:2rem;text-align:center;font-size:.8rem}.load.on{display:block}
+.load b{display:block;width:120px;height:4px;margin:1rem auto;background:var(--line);overflow:hidden;position:relative}.load b:after{content:"";position:absolute;inset:0;width:40%;background:var(--acc);animation:ld 1s infinite linear}
+@keyframes ld{from{left:-40%}to{left:100%}}
+footer{padding:2rem 1.5rem;font-size:.7rem;color:var(--mute);border-top:1px solid var(--line)}
+.empty{padding:2rem;border:1px dashed var(--line);font-size:.78rem;color:var(--mute);text-align:center}
+.stage{position:relative;height:clamp(340px,56vh,560px);background:var(--panel);border:1px solid var(--line);overflow:hidden;touch-action:pan-y;cursor:grab}.stage:active{cursor:grabbing}.stage canvas{display:block;width:100%;height:100%}
+.stage .hint{position:absolute;left:1rem;bottom:.8rem;font-size:.7rem;color:#b6c1c8;pointer-events:none}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1.5rem;align-items:start}.stack{display:grid;gap:1.2rem}
+.rm{position:sticky;top:5rem;max-height:calc(100vh - 6.5rem);overflow:auto;background:var(--panel);color:var(--pfg);padding:2rem 2.2rem}
+.rm>h3{font-size:clamp(2.2rem,4vw,3.2rem);color:var(--acc);margin-bottom:.5rem}.rm p{font-size:.85rem;color:var(--pmute);margin:.4rem 0}
+.rm .bar{height:8px;background:#2a2d36;margin:1rem 0 .4rem}.rm .ph{border-top:1px solid #2a2d36;padding:1.4rem 0 .6rem}.rm .ph b{font:700 3.2rem var(--fd);color:var(--acc);line-height:1;display:block}
+.rm .ph h3{font-size:1.7rem;margin:.2rem 0 .8rem}.rm .row{margin:1rem 0}.rm .row .top span{font-size:1rem;line-height:1.2}.rm .row small{font-size:.8rem;color:var(--pmute)}
+.rm select.st{font-size:.8rem;padding:.55rem .7rem;background:#1b1d24;color:#fff;border:1px solid #2a2d36}
+@media(max-width:900px){.mgrid{grid-template-columns:1fr}.rm{position:static;max-height:none;padding:1.5rem}}
+@media(max-width:800px){.hero .wrap{grid-template-columns:1fr}header{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}.load b:after{animation:none}}
+</style></head><body>
+<header><a class="logo" href="#home" aria-label="SkillMap AI — Know your skills. Navigate your future."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 2H38V28L28 38H2Z" fill="#090a0b" stroke="#02d2e3" stroke-width="1.5"/><path d="M28 10L15 12L13 20L26 22L27 29L12 31" fill="none" stroke="#02d2e3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="10" r="2.6" fill="#fff"/><circle cx="15" cy="12" r="1.8" fill="#fff"/><circle cx="13" cy="20" r="1.8" fill="#fff"/><circle cx="26" cy="22" r="1.8" fill="#fff"/><circle cx="27" cy="29" r="1.8" fill="#fff"/><circle cx="12" cy="31" r="2.6" fill="#02d2e3"/><circle cx="33" cy="17" r=".9" fill="#fff" opacity=".6"/><circle cx="8" cy="22" r=".9" fill="#fff" opacity=".6"/></svg><span class="wm"><b>SKILLMAP<em>AI</em></b><small>Know your skills. Navigate your future.</small></span></a>
+<nav><a href="#home">Home</a><a href="#mapper">Skill Mapper</a><a href="#resume">Resume Analyzer</a><a href="#gap">Career Gap</a><a href="#profile">Profile</a><a href="#about">About</a></nav></header>
+
+<main>
+<div class="view" id="home">
+<div class="hero"><canvas class="bg" id="cont"></canvas><div class="wrap">
+<div><div class="eyebrow">[ Know your skills. Navigate your future. ]</div>
+<h1 class="rv" id="h1">Your career. Mapped by AI.</h1>
+<p class="sub">Discover the skills that matter, understand how AI is changing your industry, and build a resume that gets noticed.</p>
+<a class="btn" href="#mapper">Map my skills →</a> <a class="btn ghost" href="#resume">Analyze my resume</a></div>
+<svg class="map" viewBox="0 0 480 360" aria-label="Career skill map">
+<path id="trace0" d="M40 300 L110 210 L190 250 L250 140 L340 170 L400 60" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6"/>
+<path id="trace" d="M40 300 L110 210 L190 250 L250 140 L340 170 L400 60" fill="none" stroke="#02d2e3" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+<g id="nodes"></g></svg></div></div>
+
+<section class="pad" style="padding-top:0"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem"><div><div class="eyebrow" style="margin:0 0 .5rem">[ Interactive 3D model ]</div><h2>Your skill universe</h2></div><div class="chips"><span class="chip ok">Essential skills</span><span class="chip pt">AI-exposed tasks</span><span class="chip">Competitive edge</span></div></div><div class="stage" id="stage" role="img" aria-label="Interactive 3D skill map: essential skills, AI-exposed tasks and competitive-edge skills orbiting a career core"><canvas id="c3"></canvas><div class="hint" id="h3">Drag to rotate · hover a node</div></div></div></section>
+<div class="dark"><canvas class="seam" id="seam"></canvas><div class="wrap">
+<div class="eyebrow">How it works</div><h2 style="color:var(--acc)">Four steps. One map.</h2>
+<div class="steps">
+<div class="step"><b>01</b>Skill mapping<p>Essential skills for your role, ranked Critical, High or Supporting.</p></div>
+<div class="step"><b>02</b>AI impact<p>Which tasks AI can automate or assist, with honest uncertainty.</p></div>
+<div class="step"><b>03</b>Resume intelligence<p>Keywords, structure and weak phrasing, scored against your target role.</p></div>
+<div class="step"><b>04</b>Gap analysis<p>What you have, what is partial, what to learn first.</p></div></div></div></div>
+<section class="pad" style="padding-bottom:0"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem"><div><div class="eyebrow" style="margin:0 0 .5rem">[ Node-based constellation map ]</div><h2>Career constellation</h2></div><div class="chips"><span class="chip ok">Roles</span><span class="chip pt">Shared skills</span><span class="chip">Role-specific skills</span></div></div><div class="stage" id="cstage" role="img" aria-label="Constellation map linking eight career roles to the skills they share"><canvas id="cc"></canvas><div class="hint" id="ch">Click a role to light up its constellation · hover a star</div></div></div></section>
+<section class="pad"><div class="wrap"><div class="grid3">
+<div class="card"><h3>Skill Mapper</h3><p>Three categories: essential, AI-exposed, and competitive-advantage skills, with a roadmap and progress tracker.</p><a class="btn sm" href="#mapper">Open →</a></div>
+<div class="card"><h3>Resume Analyzer</h3><p>Estimated ATS-style score, missing keywords and rewrites that never invent experience.</p><a class="btn sm" href="#resume">Open →</a></div>
+<div class="card"><h3>Career Gap</h3><p>Compare your skills with the role: have, partial, missing, and what to do first.</p><a class="btn sm" href="#gap">Open →</a></div></div></div></section>
+</div>
+
+<div class="view" id="mapper"><div class="wrap pad" style="padding-top:3rem"><div class="eyebrow">Tool 01</div><h2>Skill Mapper</h2>
+<div class="banner">Demo mode, not a live AI model. Every role here comes from our hand-written sample base, so skills and AI-exposure ratings are estimates.</div>
+<form class="f" id="mf"><label>Full name<input id="mn" required></label>
+<label>Desired role (in-demand roles)<select id="mr"></select></label>
+<label>Education level<select id="me"><option>High school</option><option>Undergraduate</option><option>Graduate</option><option>Working professional</option></select></label>
+<label>Experience<select id="mx"><option>Student</option><option>0–1 years</option><option>1–3 years</option><option>3+ years</option></select></label>
+<label class="full">Existing skills (optional, comma separated)<input id="ms"></label>
+<div class="full"><button class="btn" type="submit">Generate skill map →</button> <span class="err" id="merr"></span></div></form>
+<div class="load" id="mload">Analyzing<b></b></div><div id="mout"><div class="empty">Your skill map will appear here.</div></div></div></div>
+
+<div class="view" id="resume"><div class="wrap pad" style="padding-top:3rem"><div class="eyebrow">Tool 02</div><h2>Resume Intelligence</h2>
+<div class="banner">Demo mode: a local rule-based check on text you paste or upload (PDF, .txt or .md). It is an estimate from our own criteria, not a score from any real ATS. Files are read in your browser and are not uploaded anywhere. DOCX is not supported yet.</div>
+<form class="f" id="rf"><label>Target role (in-demand roles)<select id="rr"></select></label>
+<label>Upload PDF / .txt / .md<input type="file" id="rfile" accept=".pdf,application/pdf,.txt,.md,text/plain"></label>
+<label class="full">Paste resume text<textarea id="rt" placeholder="Paste your resume here…"></textarea></label>
+<div class="full"><button class="btn" type="submit">Analyze resume →</button> <button class="btn ghost" type="button" id="rs">Load sample</button> <button class="btn ghost" type="button" id="rc">Clear my data</button> <span class="err" id="rerr"></span></div></form>
+<div class="load" id="rload">Scoring<b></b></div><div id="rout"><div class="empty">Your report will appear here.</div></div></div></div>
+
+<div class="view" id="gap"><div class="wrap pad" style="padding-top:3rem"><div class="eyebrow">Tool 03</div><h2>Career Gap Analysis</h2>
+<form class="f" id="gf"><label>Desired role (in-demand roles)<select id="gr"></select></label>
+<label class="full">Your skills, comma separated. Add “(basic)” to mark partial.<input id="gs" placeholder="python, sql (basic), git"></label>
+<div class="full"><button class="btn" type="submit">Compare →</button> <span class="err" id="gerr"></span></div></form>
+<div id="gout"><div class="empty">Enter your skills to see your gap.</div></div></div></div>
+
+<div class="view" id="profile"><div class="wrap pad" style="padding-top:3rem"><div class="eyebrow">Your workspace</div><h2>Profile</h2><div id="pout" style="margin-top:1.5rem"></div></div></div>
+
+<div class="view" id="about"><div class="wrap pad" style="padding-top:3rem"><h2>About &amp; privacy</h2>
+<div class="grid3" style="margin-top:1.5rem"><div class="card"><h3>What it does</h3><p>Maps role skills, estimates AI exposure at task level (automation, assistance and replacement are different things), and checks resumes against a target role.</p></div>
+<div class="card"><h3>Honesty</h3><p>Everything here is demo-mode sample logic. Exposure ratings are estimates and carry uncertainty. We never suggest claiming skills you lack.</p></div>
+<div class="card"><h3>Your data</h3><p>Text you enter stays in this browser. Progress is saved locally; use “Clear my data” to delete it. No API keys are in this page.</p></div></div></div></div>
+</main>
+<footer>© 2026 SkillMap AI · Demo build · Estimates only</footer>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const P=t=>t.split("~").map(x=>x.split("|"));
+const R={
+"Software Engineer":{e:"Programming fundamentals|C~Data structures & algorithms|C~Version control (Git)|H~Testing & debugging|H~APIs & databases|H~Cloud basics|S",a:"Boilerplate code|H|Assistants draft routine code; review and integration stay human.|Copilot-style tools~Unit-test drafting|H|Tools suggest tests; deciding what matters needs judgement.|AI test generators~Debugging|M|AI proposes fixes; root-causing in context is still human.|Chat assistants~Architecture decisions|L|Trade-offs depend on business context.|—",c:"System design~AI tool integration~Ownership & communication~Performance engineering",k:"python,javascript,git,api,sql,testing,docker,aws",p:"Build and deploy a small REST API with tests"},
+"Data Scientist":{e:"Statistics & probability|C~Python & pandas|C~SQL|C~Machine learning basics|H~Data visualization|H~Experiment design|S",a:"Data cleaning|H|AI speeds up routine wrangling; validating results needs domain knowledge.|Code assistants~Report drafting|H|Summaries can be drafted; interpretation remains human.|LLM assistants~Model prototyping|M|AutoML assists; framing the problem does not automate easily.|AutoML~Problem framing|L|Needs stakeholder context.|—",c:"Causal inference~Domain expertise~Storytelling with data~MLOps",k:"python,sql,statistics,pandas,machine learning,visualization,experiment",p:"Analyze a public dataset and publish a short findings report"},
+"UI/UX Designer":{e:"Design fundamentals|C~User research|C~Wireframing & prototyping|H~Interaction design|H~Accessibility|H~Design systems|S",a:"Asset generation|H|Image and layout tools produce drafts fast; taste and brand fit stay human.|Generative design tools~Copywriting placeholders|H|Drafts are easy; voice needs a human.|LLM assistants~Usability synthesis|M|AI clusters notes; judging what matters is human.|Research summarizers~Product strategy|L|Depends on context and trade-offs.|—",c:"Creativity & taste~Cross-functional communication~Research depth~Front-end literacy",k:"figma,prototype,user research,wireframe,accessibility,design system,usability",p:"Redesign one app flow with a case study and usability test"},
+"Product Manager":{e:"Problem discovery|C~Prioritization|C~Communication|C~Data analysis|H~Roadmapping|H~Stakeholder management|H",a:"Meeting notes & PRD drafts|H|Drafting is assisted; deciding what to build is not.|LLM assistants~Market scans|M|AI gathers; analysis needs judgement.|Research tools~Metric reporting|M|Dashboards automate; interpretation stays human.|BI copilots~Vision & trade-offs|L|Human accountability.|—",c:"Strategic thinking~Leadership~Domain expertise~AI product sense",k:"roadmap,stakeholder,metrics,prioritization,user research,agile,kpi",p:"Write a PRD and success metrics for a feature you would add to an app you use"},
+"Digital Marketer":{e:"Marketing fundamentals|C~Analytics|C~SEO & content|H~Paid campaigns|H~Copywriting|H~CRM & email|S",a:"Copy drafts|H|Variants are cheap; brand voice and claims need review.|LLM writers~Reporting|H|Routine reports automate; insight does not.|Analytics copilots~Ad optimization|M|Platforms automate bidding; strategy remains human.|Ad platform AI~Brand strategy|L|Needs context and judgement.|—",c:"Creative strategy~Data storytelling~AI workflow design~Audience empathy",k:"seo,analytics,campaign,conversion,content,email,social media",p:"Run a small campaign and report results honestly, with numbers"},
+"Cybersecurity Analyst":{e:"Networking fundamentals|C~Operating systems|C~Security principles|C~Threat detection|H~Incident response|H~Scripting|S",a:"Alert triage|H|AI filters noise; confirming real threats needs analysts.|SIEM copilots~Log summarization|H|Summaries help; context matters.|LLM assistants~Vulnerability scanning|M|Scanners automate; prioritizing risk is human.|Scanners~Incident leadership|L|Judgement under pressure.|—",c:"Threat modeling~Communication under pressure~Cloud security~Automation scripting",k:"siem,network,incident response,vulnerability,linux,python,threat"+"",p:"Set up a home lab and write up a detection exercise"}};
+const GEN={e:"Core fundamentals|C~Communication|C~Tools of the trade|H~Problem solving|H~Domain knowledge|S",a:"Routine drafting|H|Assistants can draft; review stays human.|LLM assistants~Data gathering|M|Automation assists; interpretation needs judgement.|Search/analysis tools~Decision making|L|Needs context.|—",c:"Critical thinking~Leadership~AI tool integration",k:"communication,teamwork,project,analysis",p:"Complete one portfolio project and document it"};
+const PR={C:["Critical",95,"4–8 wks"],H:["High",75,"3–6 wks"],S:["Supporting",50,"2–4 wks"]},EX={H:["High",85,""],M:["Medium",55,"md"],L:["Low",25,""]};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const roleOf=n=>{const q=n.trim(),ql=q.toLowerCase(),k=Object.keys(R).find(r=>r.toLowerCase()===ql)||(ql&&Object.keys(R).find(r=>r.toLowerCase().includes(ql)));return k?[k,R[k],false]:[q,GEN,true]};
+const STOP=new Set(["with","from","that","their","using","other","which","and","the"]);
+const KW=d=>typeof d.k=="string"?d.k.split(","):d.k;
+const kwHit=(k,t)=>{k=k.toLowerCase();if(k.length<=4)return new RegExp("(^|[^a-z0-9])"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9])").test(t);if(t.includes(k))return true;const w=k.split(/[^a-z0-9+#]+/).filter(x=>x.length>3&&!STOP.has(x));return w.length>0&&w.filter(x=>t.includes(x)).length>=Math.ceil(w.length*.6)};
+const fz=(n,b)=>{n=n.toLowerCase();return n.includes(b)||b.split(" ").some(w=>w.length>3&&n.includes(w))};
+const bars=()=>requestAnimationFrame(()=>document.querySelectorAll(".bar i[data-w]").forEach(i=>i.style.width=i.dataset.w+"%"));
+const loading=(id,fn)=>{$(id).classList.add("on");setTimeout(()=>{$(id).classList.remove("on");fn()},700)};
+const row=(n,v,b,x,cls)=>`<div class="row"><div class="top"><span>${esc(n)}</span><span class="badge">${esc(b)}</span></div><div class="bar"><i class="${cls||""}" data-w="${v}"></i></div>${x?`<small>${esc(x)}</small>`:""}</div>`;
+
+/* Skill mapper */
+$("#mf").onsubmit=ev=>{ev.preventDefault();const n=$("#mn").value.trim(),r=$("#mr").value.trim();if(n.length<2||r.length<2){$("#merr").textContent="Please enter your name and a role.";return}$("#merr").textContent="";
+loading("#mload",()=>{const [name,d,gen]=roleOf(r),have=$("#ms").value.toLowerCase(),e=P(d.e),a=P(d.a),c=d.c.split("~");
+const ess=e.map(([s,p])=>row(s,PR[p][1],PR[p][0],have.includes(s.toLowerCase().split(" ")[0])?"You listed a related skill":"")).join("");
+const aut=a.map(([s,x,n,t])=>row(s,EX[x][1],EX[x][0]+" exposure",`${n} Tools: ${t}`,EX[x][2]||"hi")).join("");
+const adv=c.map((s,i)=>row(s,95-i*8,"#"+(i+1))).join("");
+const seq=[["First",e.filter(x=>x[1]=="C")],["Next",e.filter(x=>x[1]=="H")],["Later",e.filter(x=>x[1]=="S").concat(c.map(x=>[x,"S"]))]];
+const prog=store.get("sm:prog",{});
+const road=seq.map(([t,l],i)=>`<div class="ph"><b>0${i+1}</b><h3>${t}</h3>${l.map(([s,p])=>`<div class="row"><div class="top"><span>${esc(s)}</span><select class="st" data-k="${esc(name+"|"+s)}">${["Not started","Learning","Completed"].map(o=>`<option ${prog[name+"|"+s]==o?"selected":""}>${o}</option>`).join("")}</select></div><small>Estimate: ${PR[p][2]} — ${esc(p=="C"?"start here":"as you go")}</small></div>`).join("")}</div>`).join("");
+const maps=store.get("sm:maps",[]);maps.unshift({n,role:name,t:new Date().toLocaleDateString()});store.set("sm:maps",maps.slice(0,8));store.set("sm:name",n);
+$("#mout").innerHTML=`<h3 style="font-size:1.8rem;margin:1rem 0">${esc(n)} → ${esc(name)}</h3>${gen?'<div class="banner">No built-in data for this role. This is a generic template, not a role-specific analysis.</div>':""}
+<div class="mgrid"><div class="stack"><div class="card"><h3 style="color:var(--acc)">1 · Essential</h3>${ess}</div><div class="card"><h3 style="color:var(--acc)">2 · AI exposure</h3><p>Task-level estimates: automation, assistance and replacement differ, and these ratings are uncertain.</p>${aut}</div><div class="card"><h3 style="color:var(--acc)">3 · Competitive edge</h3>${adv}</div></div><aside class="rm" aria-label="Learning roadmap"><h3>Learning roadmap</h3><p>Your suggested order: first, next, later. Time figures are rough estimates.</p><div class="bar"><i id="pg"></i></div><p id="pgt"></p>${road}</aside></div><p class="note" style="color:var(--mute)">Starter project: ${esc(d.p)}. Resources: official docs, one structured course, then build. Time figures are rough estimates.</p>
+<button class="btn" id="cp" type="button">Copy my skill map</button>`;
+$("#cp").onclick=()=>{const t=`${n} → ${name}\nEssential: ${e.map(x=>x[0]+" ("+PR[x[1]][0]+")").join(", ")}\nEdge: ${c.join(", ")}`;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>$("#cp").textContent="Copied ✓",()=>$("#cp").textContent="Copy blocked")};
+const TOT=seq.reduce((n,x)=>n+x[1].length,0),upd=()=>{const p=store.get("sm:prog",{}),n=Object.keys(p).filter(k=>k.startsWith(name+"|")&&p[k]=="Completed").length;$("#pg").style.width=Math.round(n/TOT*100)+"%";$("#pgt").textContent=n+" of "+TOT+" skills completed"};
+document.querySelectorAll(".st").forEach(s=>s.onchange=()=>{const p=store.get("sm:prog",{});p[s.dataset.k]=s.value;store.set("sm:prog",p);upd()});upd();bars()})};
+
+/* Resume */
+const SAMPLE=`Alex Rivera\nalex@example.com | 555-123-4567\n\nSummary\nCurious developer.\n\nExperience\n- Responsible for the website backend\n- Worked on API endpoints using Python\n- Built a dashboard that cut report time by 30%\n\nEducation\nB.Sc. Computer Science\n\nSkills\nPython, JavaScript, Git`;
+$("#rs").onclick=()=>{$("#rt").value=SAMPLE};
+const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf";
+const ld=u=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>no(new Error("load failed"));document.head.appendChild(s)});
+const loadPdf=async()=>{if(window.pdfjsLib&&window.pdfjsWorker)return;if(!window.pdfjsLib)await ld(PDFJS+".min.js");if(!window.pdfjsWorker)await ld(PDFJS+".worker.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+".worker.min.js"};
+async function readPdf(f){await loadPdf();const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const out=[];for(let i=1;i<=Math.min(d.numPages,6);i++){const c=await(await d.getPage(i)).getTextContent();let y=null,l="";for(const it of c.items){const yy=it.transform[5];if(y!==null&&Math.abs(yy-y)>3&&l.trim()){out.push(l.trim());l=""}l+=it.str+(it.hasEOL?"\n":" ");y=yy}out.push(l.trim())}return out.join("\n").split("\n").map(x=>x.trim()).filter(Boolean).join("\n")}
+$("#rfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const er=$("#rerr"),pdf=/\.pdf$/i.test(f.name)||f.type=="application/pdf";if(!pdf&&!/\.(txt|md)$/i.test(f.name)){er.textContent="Please choose a PDF, .txt or .md file.";return}if(f.size>(pdf?5e6:1e6)){er.textContent="File too large (max "+(pdf?5:1)+" MB).";return}er.textContent="";
+try{if(!pdf){$("#rt").value=await f.text();return}er.textContent="Reading PDF…";const t=await readPdf(f);if(t.replace(/\s/g,"").length<40){er.textContent="No text found. This may be a scanned PDF (image only). Paste the text instead.";return}$("#rt").value=t;er.textContent="PDF read ✓ Check the text below, then analyze."}catch(x){er.textContent="Couldn’t read that PDF ("+(x&&x.message||"error")+"). Paste the text instead."}};
+$("#rc").onclick=()=>{$("#rt").value="";$("#rout").innerHTML='<div class="empty">Your data was cleared.</div>';try{localStorage.removeItem("sm:res")}catch(e){}};
+const SECT={experience:/experience|employment|work history|internship/,education:/education|academic|qualification|university|college|degree/,skills:/skills|technologies|competenc|tools/,projects:/project/,summary:/summary|profile|objective|about me/};
+const WEAK=[["responsible for","Led / Managed / Owned (only if true)"],["worked on","Built / Developed / Improved (only if true)"],["helped with","Supported / Contributed to, naming your actual part"],["helped","Supported, naming what you delivered"],["assisted","Supported, naming what you delivered"],["duties included","Start with the action you took"],["tasked with","Start with the action you took"],["in charge of","Led / Owned (only if true)"]];
+const cl=x=>Math.max(0,Math.min(100,Math.round(x)));
+function scoreResume(text,d){const t=text.toLowerCase(),lines=text.split("\n").map(x=>x.trim()).filter(Boolean),words=(text.match(/\S+/g)||[]).length;
+const secs=Object.keys(SECT).filter(k=>SECT[k].test(t)),email=/[\w.+-]+@[\w-]+\.\w+/.test(text),phone=/(\+?\d[\d\s().-]{8,}\d)/.test(text),link=/linkedin|github|http|www\./.test(t);
+const bl=lines.filter(l=>/^[-•*▪◦●·]\s*/.test(l)),met=bl.filter(l=>/\d/.test(l)),weak=lines.filter(l=>WEAK.some(w=>l.toLowerCase().includes(w[0])));
+const kw=KW(d),have=kw.filter(k=>kwHit(k,t)),miss=kw.filter(k=>!kwHit(k,t)),dates=(text.match(/\b(19|20)\d{2}\b/g)||[]).length,tabby=(text.match(/\t| {4,}|\|/g)||[]).length,odd=(text.match(/[★☆✔✘❖►◆■□]/g)||[]).length;
+const rep=(text.match(/\b(\w{3,})\s+\1\b/gi)||[]),long=lines.filter(l=>l.split(/\s+/).length>38).length;
+const checks=[["Experience heading",secs.includes("experience")],["Education heading",secs.includes("education")],["Skills heading",secs.includes("skills")],["Email",email],["Phone",phone],["Dates present",dates>=2],["Bullet points",bl.length>=3],["Sensible length (150–900 words)",words>=150&&words<=900],["No table-like spacing or symbols",tabby<8&&odd==0]];
+const pass=checks.filter(c=>c[1]).length,ats=cl(pass/checks.length*100);
+const key=cl(have.length/kw.length*100),skl=cl(key*.7+(secs.includes("skills")?30:0)),exp=cl((secs.includes("experience")?35:0)+(secs.includes("projects")?15:0)+Math.min(50,bl.length*8)),fmt=cl((bl.length>=3?35:0)+(dates>=2?25:0)+(secs.length>=3?30:secs.length*10)+(long?0:10)),read=cl(100-weak.length*10-rep.length*12-long*10-(words<80?25:0)),imp=bl.length?cl(met.length/bl.length*120):15;
+const parts=[["ATS compatibility (est.)",ats,"Share of 9 structure checks passed"],["Keyword optimization",key,have.length+" of "+kw.length+" role keywords found"],["Skills relevance",skl,"Keyword match plus a skills section"],["Experience & project quality",exp,"Experience/projects sections and number of bullets"],["Formatting & structure",fmt,"Bullets, dates, headings, no overlong lines"],["Grammar & readability (rule-based)",read,weak.length+" weak openers, "+rep.length+" repeated words"],["Achievement & impact",imp,met.length+" of "+bl.length+" bullets contain numbers"]];
+return{parts,tot:cl(parts.reduce((s,p)=>s+p[1],0)/parts.length),ats,checks,have,miss,bl,met,weak,rep,secs}}
+$("#rf").onsubmit=ev=>{ev.preventDefault();const text=$("#rt").value.trim();if(text.length<80){$("#rerr").textContent="Paste at least a few lines of resume text.";return}$("#rerr").textContent="";
+loading("#rload",()=>{try{const [role,d]=roleOf($("#rr").value),r=scoreResume(text,d),{parts,tot,ats,checks,have,miss,bl,met,weak,rep}=r;
+const lab=ats>=85?"Strong ATS compatibility":ats>=70?"Good, with improvements recommended":ats>=50?"Needs improvement":"Significant improvements recommended";
+const wrows=weak.map(l=>{const w=WEAK.find(w=>l.toLowerCase().includes(w[0]));return`<tr><td>${esc(l)}</td><td>${esc(w[1])}; add a real, measurable result if you have one</td><td>Weak opener; recruiters look for ownership and outcomes</td></tr>`}).join("");
+const nomet=bl.filter(l=>!/\d/.test(l)).slice(0,4).map(l=>`<tr><td>${esc(l)}</td><td>Add the outcome (time saved, users, accuracy, revenue) only if you know the real figure</td><td>Missing measurable achievement</td></tr>`).join("");
+const fixes=[];if(!checks[3][1])fixes.push("Add a professional email address");if(!checks[0][1])fixes.push("Add a clear “Experience” heading");if(!checks[2][1])fixes.push("Add a “Skills” section listing tools you truly use");if(miss.length)fixes.push("Mention these only if you genuinely have them: "+miss.slice(0,4).join(", "));if(weak.length)fixes.push("Rewrite "+weak.length+" weak bullet opener(s)");if(bl.length&&met.length<bl.length)fixes.push("Quantify "+(bl.length-met.length)+" bullet(s) with real numbers");if(!checks[7][1])fixes.push("Aim for 150–900 words");if(rep.length)fixes.push("Fix repeated words: "+rep.slice(0,3).join(", "));
+const h=store.get("sm:hist",[]);h.unshift({role,tot,t:new Date().toLocaleDateString()});store.set("sm:hist",h.slice(0,8));
+$("#rout").innerHTML=`<div class="grid3" style="margin-top:1rem"><div class="card"><div class="big" id="sc">0</div><p>/100 overall · ${esc(role)}</p><p><b style="color:var(--fg)">${lab}</b> (ATS-style estimate from our own criteria; real systems vary by employer.)</p></div>
+<div class="card" style="grid-column:span 2"><h3>Score breakdown</h3>${parts.map(p=>row(p[0],p[1],p[1]+"",p[2])).join("")}</div></div>
+<div class="grid3" style="margin-top:1rem"><div class="card"><h3>Keywords found</h3><div class="chips">${have.map(k=>`<span class="chip ok">${esc(k)}</span>`).join("")||"None"}</div></div>
+<div class="card"><h3>Keywords missing</h3><div class="chips">${miss.map(k=>`<span class="chip no">${esc(k)}</span>`).join("")||"None"}</div><p>Add only what you genuinely have. Otherwise treat it as something to learn.</p></div>
+<div class="card"><h3>ATS checks</h3><div class="chips">${checks.map(c=>`<span class="chip ${c[1]?"ok":"no"}">${c[1]?"✓":"✗"} ${esc(c[0])}</span>`).join("")}</div></div></div>
+<div class="card" style="margin-top:1rem"><h3>Priority fixes</h3>${fixes.length?`<ol style="font-size:.8rem;line-height:1.7;text-transform:none">${fixes.map(f=>`<li>${esc(f)}</li>`).join("")}</ol>`:"<p>Nothing major found by our rules.</p>"}</div>
+<div class="card" style="margin-top:1rem"><h3>Bullets to improve</h3>${wrows||nomet?`<div style="overflow-x:auto"><table><tr><th>Original</th><th>Suggestion</th><th>Why</th></tr>${wrows}${nomet}</table></div>`:"<p>No weak or number-less bullets found.</p>"}<p>Suggestions never add facts; you supply the real details.</p></div>`;
+let v=0;const q=$("#sc"),iv=setInterval(()=>{v+=Math.ceil((tot-v)/6)||1;q.textContent=Math.min(v,tot);if(v>=tot)clearInterval(iv)},30);bars()}catch(x){$("#rout").innerHTML='<div class="empty">Something went wrong analyzing that text ('+esc(x.message)+'). Try pasting plain text.</div>'}})};
+
+/* Gap */
+$("#gf").onsubmit=ev=>{ev.preventDefault();const s=$("#gs").value.split(",").map(x=>x.trim()).filter(Boolean);if(!s.length){$("#gerr").textContent="List at least one skill.";return}$("#gerr").textContent="";
+const [gname,d]=roleOf($("#gr").value),req=P(d.e).map(([n,p])=>[n,p]).concat(d.c.split("~").map(n=>[n,"S"])),own=s.map(x=>x.toLowerCase());
+const st=req.map(([n,p])=>{const f=own.find(o=>{const b=o.replace(/\(.*\)/,"").trim();return b&&fz(n,b)});return[n,p,!f?"miss":/basic|learning/.test(f)?"part":"have"]});
+const g=k=>st.filter(x=>x[2]==k),chips=(l,c)=>l.map(x=>`<span class="chip ${c}">${esc(x[0])}${x[1]=="C"?" ★":""}</span>`).join("")||"—";
+const plan=g("miss").concat(g("part")).sort((a,b)=>"CHS".indexOf(a[1])-"CHS".indexOf(b[1])).slice(0,5);
+$("#gout").innerHTML=`<div class="grid3"><div class="card"><h3>Have (${g("have").length})</h3><div class="chips">${chips(g("have"),"ok")}</div></div><div class="card"><h3>Partial (${g("part").length})</h3><div class="chips">${chips(g("part"),"pt")}</div></div><div class="card"><h3>Missing (${g("miss").length})</h3><div class="chips">${chips(g("miss"),"no")}</div></div></div>
+<div class="card" style="margin-top:1rem"><h3>Focus first</h3>${plan.length?`<ol style="font-size:.8rem;line-height:1.7;text-transform:none">${plan.map(x=>`<li>${esc(x[0])} — ${PR[x[1]][0]}, ${x[2]=="miss"?"learn":"deepen"} (est. ${PR[x[1]][2]})</li>`).join("")}</ol>`:"<p>Nothing missing by our list.</p>"}<p>★ = critical. Matching is simple keyword overlap, so rename a skill if it didn’t match.</p></div>`};
+
+/* Profile */
+const profile=()=>{const m=store.get("sm:maps",[]),h=store.get("sm:hist",[]),p=store.get("sm:prog",{}),n=store.get("sm:name","");const done=Object.values(p).filter(v=>v=="Completed").length,lrn=Object.values(p).filter(v=>v=="Learning").length;
+$("#pout").innerHTML=`<div class="grid3"><div class="card"><h3>${esc(n||"Guest")}</h3><p>${done} completed · ${lrn} in progress</p></div><div class="card"><h3>Saved maps</h3>${m.map(x=>`<p>${esc(x.role)} · ${x.t}</p>`).join("")||'<div class="empty">None yet</div>'}</div><div class="card"><h3>Resume history</h3>${h.map(x=>`<p>${esc(x.role)} · ${x.tot}/100 · ${x.t}</p>`).join("")||'<div class="empty">None yet</div>'}</div></div><p style="margin-top:1.2rem"><button class="btn ghost sm" id="wipe">Delete all my data</button></p>`;
+$("#wipe").onclick=()=>{["sm:maps","sm:hist","sm:prog","sm:name","sm:res"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});profile()}};
+
+const POP=Object.keys(R);
+/* Big tech software roles (hand-written entries, estimates only) */
+const NOTE={H:"AI tools draft this quickly; review and judgement stay human.",M:"AI assists, but context and verification stay human.",L:"Depends on context and accountability; AI only supports."};
+const BA="Business Analyst#Requirements elicitation,Process modeling (BPMN),Stakeholder communication,Data analysis & SQL,Documentation (BRD/user stories),Agile & backlog management,Excel & BI tools#Meeting notes & minutes:H,Requirement document drafts:H,Process mapping:M,Stakeholder negotiation:L#Domain expertise,Influencing without authority,Problem framing,Storytelling with data#requirements,stakeholder,process,sql,agile,user stories,jira,documentation#Document and improve one real business process end to end with before/after metrics\nTechnical Business Analyst (IT)#Requirements & user stories,APIs & system integration basics,SQL & data modeling,UML/flow diagrams,Testing & UAT,Agile delivery,Communication with developers#User story drafting:H,Test case drafting:H,Impact analysis:M,Trade-off decisions:L#Technical fluency,Solution design,Cross-team facilitation,Domain knowledge#requirements,api,sql,uat,agile,jira,uml,integration#Write requirements and test cases for a small system integration\nBusiness Intelligence (BI) Analyst#SQL,Data visualization (Power BI/Tableau),Data modeling,Metrics & KPI design,Excel,Data quality checks,Storytelling with data#Query drafting:H,Chart building:H,Anomaly spotting:M,Metric definition & decisions:L#Business acumen,Dashboard design,Stakeholder partnership,Data governance#sql,power bi,tableau,dashboard,kpi,excel,etl,data modeling#Build a KPI dashboard from a public dataset with a written insight summary\nData Analyst#SQL,Excel / spreadsheets,Statistics basics,Python or R,Data visualization,Data cleaning,Communication of findings#Data cleaning scripts:H,Chart creation:H,Exploratory analysis:M,Question framing:L#Domain knowledge,Critical thinking,Storytelling,Experiment design#sql,excel,python,statistics,visualization,tableau,power bi,analysis#Analyze a public dataset and share a short findings report\nProduct Analyst#SQL,Product metrics & funnels,A/B testing,Data visualization,Statistics basics,Stakeholder communication,Python or R#Query drafting:H,Dashboard updates:H,Experiment analysis:M,Deciding what to measure:L#Product sense,Experiment design,Causal thinking,Communication#sql,ab testing,funnel,retention,metrics,dashboard,python,experiment#Design and analyze an A/B test on sample data\nOperations Analyst#Process analysis,Excel & SQL,KPI tracking,Problem solving,Reporting,Continuous improvement,Stakeholder communication#Report generation:H,Data consolidation:H,Bottleneck analysis:M,Change management:L#Process improvement methods,Cross-functional leadership,Cost awareness,Automation mindset#process,excel,sql,kpi,reporting,lean,operations,improvement#Find and quantify one bottleneck in a real or sample process\nFinancial Analyst#Financial statement analysis,Excel modeling,Forecasting & budgeting,Accounting fundamentals,Valuation basics,SQL or BI tools,Communication#Report drafting:H,Model boilerplate:H,Variance analysis:M,Judgement on assumptions:L#Business partnering,Financial storytelling,Risk assessment,Domain expertise#excel,financial modeling,forecasting,budget,valuation,variance,accounting,sql#Build a three-statement model for a public company with stated assumptions\nBusiness Systems Analyst#Requirements gathering,Systems & workflow analysis,SQL,Configuration of business systems (ERP/CRM),Testing & UAT,Documentation,Change management#Documentation drafts:H,Test script writing:H,Workflow analysis:M,Stakeholder alignment:L#Platform expertise,Vendor management,Process design,Training & adoption#erp,crm,requirements,sql,uat,workflow,salesforce,sap#Map a workflow and specify configuration changes in a CRM sandbox\nStrategy / Management Analyst#Structured problem solving,Market & competitor research,Financial analysis,Excel & slides,Data analysis,Presentation skills,Project management#Research summaries:H,Slide drafting:H,Market sizing:M,Recommendations & client judgement:L#Executive communication,Hypothesis-driven thinking,Industry depth,Influence#strategy,market research,financial analysis,presentation,excel,consulting,swot,analysis#Write a one-page recommendation with a market-sizing back-up\nProcess Improvement Analyst#Process mapping,Lean / Six Sigma basics,Data analysis,Root cause analysis,Stakeholder management,Documentation,Change management#Process documentation:H,Data summaries:H,Root-cause analysis:M,Driving adoption:L#Change leadership,Facilitation,Cost-benefit analysis,Coaching#lean,six sigma,process,root cause,kaizen,metrics,improvement,workflow#Improve one process with before/after measurements";
+const SPEC='Backend Engineer#Programming (Java/Go/Python),Data structures & algorithms,API design (REST/gRPC),Databases & SQL,Distributed systems basics,Testing & CI,Caching & messaging#Boilerplate/CRUD code:H,Test writing:H,Debugging:M,Capacity & architecture:L#System design at scale,Ownership,Performance tuning,Mentoring#java,python,go,api,sql,microservices,docker,kubernetes#Build a rate-limited REST service with tests and a load test\nFrontend Engineer#JavaScript/TypeScript,HTML & CSS,React or similar framework,Web performance,Accessibility,Testing,State management#Component scaffolding:H,CSS adjustments:H,Debugging:M,UX trade-offs:L#Design sensibility,Performance profiling,Cross-team communication,Design systems#javascript,typescript,react,css,html,accessibility,testing,webpack#Ship an accessible, fast single-page app with tests\nFull Stack Engineer#JavaScript/TypeScript,One backend language,APIs & databases,HTML & CSS,Git & code review,Deployment basics,Testing#Scaffolding & CRUD:H,Test writing:H,Debugging:M,Product trade-offs:L#Product thinking,End-to-end ownership,System design,Communication#javascript,typescript,react,node,sql,api,git,docker#Build and deploy a small product end to end\nMobile Engineer (iOS/Android)#Swift or Kotlin,Mobile UI frameworks,Networking & APIs,Local storage,App lifecycle & performance,Testing,Release process#UI boilerplate:H,Test writing:H,Debugging:M,Platform architecture:L#Platform expertise,Performance & battery tuning,Accessibility,Design collaboration#swift,kotlin,ios,android,api,testing,swiftui,jetpack#Publish a small app with offline support\nSite Reliability Engineer (SRE)#Linux & networking,Scripting (Python/Go/Bash),Monitoring & observability,Incident response,Cloud & containers,Automation & IaC,SLOs & capacity planning#Runbook & postmortem drafts:H,Alert triage:M,Script writing:H,Incident command:L#Systems thinking,Calm under pressure,Reliability design,Cross-team influence#linux,kubernetes,monitoring,incident,terraform,python,aws,slo#Add monitoring, alerts and a runbook to a small service\nDevOps / Platform Engineer#Linux & scripting,CI/CD pipelines,Containers & Kubernetes,Infrastructure as code,Cloud platforms,Observability,Security basics#Pipeline config:H,IaC boilerplate:H,Troubleshooting:M,Platform design:L#Platform product thinking,Developer experience,Cost optimisation,Security mindset#ci/cd,docker,kubernetes,terraform,aws,linux,jenkins,git#Build a CI/CD pipeline deploying a container to the cloud\nCloud Solutions Architect#Cloud services (AWS/Azure/GCP),Networking,Security & identity,Architecture patterns,Cost management,Databases & storage,Communication#Diagram & doc drafts:H,Config templates:H,Service selection:M,Customer trade-offs:L#Customer communication,Well-architected design,Migration planning,Certification#aws,azure,gcp,architecture,vpc,security,terraform,serverless#Design and document a multi-tier cloud architecture\nMachine Learning Engineer#Python,Math for ML (linear algebra & stats),ML frameworks (PyTorch/TensorFlow),Data pipelines,Model evaluation,MLOps & deployment,Software engineering#Feature code & training scripts:H,Experiment tracking:M,Model debugging:M,Problem framing:L#Research literacy,Production ML,Experiment design,Communication#python,pytorch,tensorflow,machine learning,mlops,sql,statistics,docker#Train, evaluate and deploy a model behind an API\nLLM / GenAI Engineer#Python,LLM APIs & prompting,Retrieval-augmented generation,Embeddings & vector search,Evaluation & testing,Backend engineering,Safety & privacy#Prompt drafting:H,Glue code:H,Evaluation design:M,Product & risk judgement:L#Evaluation rigour,Product sense,Cost & latency tuning,Responsible AI#python,llm,prompt,rag,embeddings,vector,api,evaluation#Build a retrieval-based assistant and measure its answer quality\nSecurity Engineer#Networking & OS fundamentals,Application security,Threat modeling,Cryptography basics,Secure coding & code review,Cloud security,Incident response#Log summarisation:H,Vulnerability triage:M,Exploit analysis:M,Risk decisions:L#Threat modeling,Communication,Automation,Red/blue team skills#security,threat,encryption,owasp,linux,python,incident,cloud#Threat-model a small app and fix the top issues you find\nTest Automation Engineer (SDET)#Programming,Test design,Automation frameworks,CI integration,API testing,Debugging,Performance testing#Test case generation:H,Script writing:H,Flaky test diagnosis:M,Quality strategy:L#Quality mindset,Tooling,Risk-based testing,Collaboration#testing,selenium,automation,api,ci,python,java,pytest#Automate end-to-end tests for a small web app in CI\nEmbedded / Firmware Engineer#C/C++,Microcontrollers,RTOS & concurrency,Hardware interfaces (I2C/SPI/UART),Debugging with tools,Low-power design,Testing#Driver boilerplate:M,Docs & comments:H,Hardware debugging:L,Design trade-offs:L#Hardware-software co-design,Safety awareness,Optimisation,Lab skills#c,c++,rtos,embedded,firmware,spi,uart,microcontroller#Write firmware for a sensor board with a tested driver\nSystems Software Engineer#C/C++/Rust,Operating systems,Concurrency,Computer architecture,Networking,Profiling & debugging,Data structures & algorithms#Boilerplate:M,Docs & tests:H,Performance debugging:L,Design decisions:L#Performance engineering,Deep debugging,Correctness reasoning,Open-source contribution#c++,rust,linux,kernel,concurrency,performance,networking,memory#Build a small key-value store with benchmarks\nAnalytics Engineer#SQL,Data modeling,dbt or similar transforms,Data quality testing,Python,BI tools,Version control#SQL drafting:H,Documentation:H,Data quality checks:M,Metric definitions:L#Business understanding,Stakeholder communication,Data governance,Performance tuning#sql,dbt,data modeling,python,bi,warehouse,testing,git#Model a public dataset into tested, documented tables\nEngineering Manager#People management,Technical judgement,Project delivery,Hiring & interviewing,Communication,Prioritization,Performance feedback#Status & doc drafts:H,Planning summaries:H,Metrics reporting:M,Coaching & hard conversations:L#Leadership,Strategy,Conflict resolution,Org design#management,roadmap,hiring,agile,mentoring,stakeholder,delivery,feedback#Lead a small team or project and write what you learned\nTechnical Program Manager#Program management,Technical fluency,Risk management,Stakeholder communication,Planning & scheduling,Metrics & reporting,Process design#Status reports:H,Meeting notes:H,Risk analysis:M,Cross-org alignment:L#Influence without authority,Systems thinking,Executive communication,Negotiation#program,roadmap,risk,stakeholder,agile,dependencies,metrics,planning#Plan and run a cross-team project with a written risk log\nStaff / Principal Engineer#Deep technical expertise,System design,Technical leadership,Cross-team influence,Writing design docs,Mentoring,Strategy#Code scaffolding:H,Doc drafting:H,Design exploration:M,Direction setting:L#Org-wide impact,Judgement,Sponsorship,Communication#architecture,design,mentoring,leadership,scalability,strategy,review,performance#Write a design doc that aligns several teams on one decision'.split("\n"),BIGT=[];
+const BIZR=[];[...SPEC.map(l=>[l,BIGT]),...BA.split("\n").map(l=>[l,BIZR])].forEach(([l,arr])=>{const [n,e,a,c,k,p]=l.split("#");arr.push(n);R[n]={e:e.split(",").map((s,i)=>s+"|"+(i<3?"C":i<6?"H":"S")).join("~"),a:a.split(",").map(x=>{const [s,v]=x.split(":");return s+"|"+v+"|"+NOTE[v]+"|"+(v=="L"?"—":"AI assistants")}).join("~"),c:c.split(",").join("~"),k:k.split(","),p}});
+/* Desired-role dropdowns: in-demand roles only */
+const ROLEHTML=`<optgroup label="Popular roles">${POP.map(r=>`<option>${esc(r)}</option>`).join("")}</optgroup><optgroup label="Big tech software roles">${BIGT.map(r=>`<option>${esc(r)}</option>`).join("")}</optgroup><optgroup label="Business analyst roles">${BIZR.map(r=>`<option>${esc(r)}</option>`).join("")}</optgroup>`;
+["#mr","#rr","#gr"].forEach(id=>$(id).innerHTML=ROLEHTML);
+/* 3D skill universe (three.js r128 from cdnjs) */
+(()=>{const stage=$("#stage"),cv=$("#c3"),hint=$("#h3"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;let started=0,ready=0,inView=0,raf=0,draw=()=>{},frame;
+const ld3=u=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>no(new Error("load"));document.head.appendChild(s)});
+const LAB=[["Python","e"],["SQL","e"],["Statistics","e"],["Git","e"],["APIs","e"],["Testing","e"],["Data viz","e"],["Cloud","e"],["Code drafts","a"],["Report writing","a"],["Data cleaning","a"],["Test generation","a"],["Summaries","a"],["System design","c"],["Critical thinking","c"],["Leadership","c"],["AI tool use","c"],["Domain expertise","c"],["Communication","c"]];
+const COL={e:0x02d2e3,a:0x8b7cff,c:0xffffff},DESC={e:"essential skill",a:"AI-exposed task",c:"competitive-edge skill"},RAD={e:2.3,a:3.1,c:3.9};
+function init(){try{const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,60),G=new THREE.Group();S.add(G);
+const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.75,1),new THREE.MeshBasicMaterial({color:0x02d2e3,wireframe:true,transparent:true,opacity:.7}));G.add(core);
+G.add(new THREE.Mesh(new THREE.SphereGeometry(.28,24,24),new THREE.MeshBasicMaterial({color:0x02d2e3})));
+const nodes=[],pos={e:[],a:[],c:[]},cnt={e:0,a:0,c:0};LAB.forEach(l=>cnt[l[1]]++);const idx={e:0,a:0,c:0};
+LAB.forEach(([name,k])=>{const n=cnt[k],i=idx[k]++,y=1-(i+.5)/n*2,r=Math.sqrt(1-y*y),th=i*2.399+(k=="a"?1:k=="c"?2:0),p=new THREE.Vector3(Math.cos(th)*r,y*.75,Math.sin(th)*r).multiplyScalar(RAD[k]);pos[k].push(p);
+const m=new THREE.Mesh(new THREE.SphereGeometry(k=="c"?.17:.13,16,16),new THREE.MeshBasicMaterial({color:COL[k]}));m.position.copy(p);m.userData={name,k};G.add(m);nodes.push(m);
+const c=document.createElement("canvas");c.width=300;c.height=64;const x=c.getContext("2d");x.fillStyle="rgba(9,10,11,.82)";x.fillRect(0,0,300,64);x.strokeStyle="#"+COL[k].toString(16).padStart(6,"0");x.lineWidth=3;x.strokeRect(1.5,1.5,297,61);x.fillStyle="#fff";x.font="500 28px 'Space Grotesk',sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(name.toUpperCase(),150,34);
+const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sp.scale.set(1.45,.31,1);sp.position.set(p.x,p.y+.36,p.z);sp.renderOrder=5;G.add(sp)});
+const seg=[],link=(a,b)=>seg.push(a.x,a.y,a.z,b.x,b.y,b.z),near=(p,arr)=>arr.reduce((b,q)=>p.distanceTo(q)<p.distanceTo(b)?q:b,arr[0]),O=new THREE.Vector3();
+pos.e.forEach(p=>link(O,p));pos.a.forEach(p=>link(p,near(p,pos.e)));pos.c.forEach(p=>{link(p,near(p,pos.a));link(p,near(p,pos.e))});
+const eg=new THREE.BufferGeometry();eg.setAttribute("position",new THREE.Float32BufferAttribute(seg,3));G.add(new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.16})));
+["e","a","c"].forEach(k=>{const pts=[];for(let i=0;i<=96;i++){const t=i/96*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(t)*RAD[k],0,Math.sin(t)*RAD[k]))}G.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:COL[k],transparent:true,opacity:.14})))});
+const curve=new THREE.CatmullRomCurve3([O,pos.e[0],pos.e[3],pos.a[2],pos.c[0],pos.c[3]]);G.add(new THREE.Mesh(new THREE.TubeGeometry(curve,120,.03,8),new THREE.MeshBasicMaterial({color:0x02d2e3})));
+const head=new THREE.Mesh(new THREE.SphereGeometry(.12,16,16),new THREE.MeshBasicMaterial({color:0xffffff}));G.add(head);
+let drag=0,lx=0,ly=0,vy=0,hov=null;const ray=new THREE.Raycaster(),mp=new THREE.Vector2();
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,1.6,w/h<1?15:10.5);cam.lookAt(0,0,0);cam.updateProjectionMatrix();draw()};
+draw=()=>R.render(S,cam);
+frame=now=>{if(!inView||!$("#home").classList.contains("on")){raf=0;return}const t=now/1000;if(!drag){G.rotation.y+=vy;vy*=.95;if(!still)G.rotation.y+=.0022}core.rotation.y=t*.4;head.position.copy(curve.getPoint((t*.1)%1));draw();raf=requestAnimationFrame(frame)};
+cv.addEventListener("pointerdown",e=>{drag=1;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointerup",()=>{drag=0});
+cv.addEventListener("pointermove",e=>{if(drag){const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;G.rotation.y+=dx*.006;vy=dx*.0006;G.rotation.x=Math.max(-.7,Math.min(.7,G.rotation.x+dy*.004));if(still)draw();return}
+const b=cv.getBoundingClientRect();mp.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height*2-1));ray.setFromCamera(mp,cam);const h=ray.intersectObjects(nodes)[0];const m=h?h.object:null;if(m!==hov){if(hov)hov.scale.setScalar(1);hov=m;if(m){m.scale.setScalar(1.9);hint.textContent=m.userData.name+" · "+DESC[m.userData.k]}else hint.textContent="Drag to rotate · hover a node";cv.style.cursor=m?"pointer":"";if(still)draw()}});
+new ResizeObserver(size).observe(stage);ready=1;size();if(inView&&!raf)raf=requestAnimationFrame(frame)}catch(e){stage.innerHTML='<div class="empty" style="margin:1rem">3D view needs WebGL, which isn’t available here.</div>'}}
+const go=()=>{if(!ready||raf||still||!inView||!$("#home").classList.contains("on"))return;raf=requestAnimationFrame(frame)};
+new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(inView&&!started){started=1;ld3("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js").then(init).catch(()=>{stage.innerHTML='<div class="empty" style="margin:1rem">Couldn’t load the 3D library.</div>'})}go()},{rootMargin:"100px"}).observe(stage);
+addEventListener("hashchange",()=>setTimeout(go,60))})();
+/* Career constellation (2D canvas, force-directed) */
+(()=>{const st=$("#cstage"),cv=$("#cc"),cx=cv.getContext("2d"),info=$("#ch"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;let inView=0,raf=0,hv=-1,sel=null,selI=-1,W=0,Hh=0,mx=-1e3,my=-1e3;
+const H={Software:"Python,Git,APIs,Testing,Cloud,SQL,System design",Data:"Python,SQL,Statistics,Data viz,Machine learning,Excel",Design:"Figma,User research,Prototyping,Accessibility,Design systems",Product:"Roadmapping,User research,Prioritization,SQL,Communication,Stakeholders",Marketing:"SEO,Analytics,Copywriting,Campaigns,Communication,Excel",Security:"Networking,Linux,Threat modeling,Incident response,Python,Cloud",Finance:"Excel,Forecasting,Accounting,SQL,Valuation,Communication","Business analyst":"Requirements,Process mapping,SQL,Stakeholders,Excel,Data viz"};
+const N=[],ix={},E=[],hubs=Object.keys(H),adj=[];
+const mk=(n,hub)=>{ix[n]=N.length;N.push({n,hub,deg:0,ph:N.length*1.7,x:0,y:0,vx:0,vy:0});adj.push(new Set())};
+hubs.forEach(h=>mk(h,1));
+hubs.forEach(h=>H[h].split(",").forEach(s=>{if(!(s in ix))mk(s,0);E.push([ix[h],ix[s]]);N[ix[s]].deg++;adj[ix[h]].add(ix[s]);adj[ix[s]].add(ix[h])}));
+hubs.forEach((h,i)=>{const a=i/hubs.length*6.283-1.57,n=N[i];n.x=Math.cos(a)*.62;n.y=Math.sin(a)*.62});
+N.forEach((n,i)=>{if(i<hubs.length)return;const h=[...adj[i]][0],a=Math.sin(i*12.9898)*43758.5453;n.x=N[h].x*1.1+(a%1)*.3-.15;n.y=N[h].y*1.1+((a*7)%1)*.3-.15});
+const step=()=>{for(let i=0;i<N.length;i++){const p=N[i];let fx=-p.x*.012,fy=-p.y*.012;for(let j=0;j<N.length;j++){if(j==i)continue;const q=N[j],dx=p.x-q.x,dy=p.y-q.y,d2=Math.max(.004,dx*dx+dy*dy),f=.0006/d2;fx+=dx*f/Math.sqrt(d2);fy+=dy*f/Math.sqrt(d2)}p.fx=fx;p.fy=fy}
+E.forEach(([a,b])=>{const p=N[a],q=N[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||.001,f=(d-.3)*.03;p.fx+=dx/d*f;p.fy+=dy/d*f;q.fx-=dx/d*f;q.fy-=dy/d*f});
+N.forEach(p=>{p.vx=(p.vx+p.fx)*.82;p.vy=(p.vy+p.fy)*.82;p.x=Math.max(-.97,Math.min(.97,p.x+p.vx));p.y=Math.max(-.97,Math.min(.97,p.y+p.vy))})};
+for(let i=0;i<500;i++)step();
+const stars=Array.from({length:110},(_,i)=>({x:(Math.sin(i*91.7)*.5+.5),y:(Math.sin(i*53.3+2)*.5+.5),r:i%9?1:1.8,f:.6+i%5*.3,p:i}));
+const P=n=>[W/2+n.x*W*.45,Hh/2+n.y*Hh*.43],near=(x,y,r)=>{let b=-1,bd=r;N.forEach((n,i)=>{const[p,q]=P(n),d=Math.hypot(p-x,q-y);if(d<bd){bd=d;b=i}});return b};
+const size=()=>{W=st.clientWidth;Hh=st.clientHeight;const d=Math.min(devicePixelRatio,2);cv.width=W*d;cv.height=Hh*d;cx.setTransform(d,0,0,d,0,0);draw(performance.now())};
+function draw(t){if(!W)return;cx.clearRect(0,0,W,Hh);cx.fillStyle="#fff";
+stars.forEach(s=>{cx.globalAlpha=.15+.3*(.5+.5*Math.sin(t*.001*s.f+s.p));cx.fillRect(s.x*W,s.y*Hh,s.r,s.r)});
+E.forEach(([a,b])=>{const hl=hv>=0&&(a==hv||b==hv)||selI>=0&&(a==selI||b==selI),on=!sel||sel.has(a)&&sel.has(b),A=P(N[a]),B=P(N[b]);cx.strokeStyle=hl?"#02d2e3":"#fff";cx.globalAlpha=hl?.95:on?(sel?.45:.17):.04;cx.lineWidth=hl?1.6:1;cx.beginPath();cx.moveTo(A[0],A[1]);cx.lineTo(B[0],B[1]);cx.stroke()});
+cx.font="600 11px 'Space Grotesk',sans-serif";cx.textAlign="center";
+N.forEach((n,i)=>{const[x,y]=P(n),dim=sel&&!sel.has(i),tw=.75+.25*Math.sin(t*.002+n.ph),col=n.hub?"#02d2e3":n.deg>1?"#8b7cff":"#ffffff",r=(n.hub?7:n.deg>1?4.5:3)*(i==hv?1.5:1);
+if(n.hub){const g=cx.createRadialGradient(x,y,0,x,y,r*4);g.addColorStop(0,"rgba(2,210,227,.45)");g.addColorStop(1,"rgba(2,210,227,0)");cx.globalAlpha=dim?.1:1;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*4,0,6.283);cx.fill()}
+cx.globalAlpha=dim?.18:tw;cx.fillStyle=col;cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill();
+const lab=n.hub||i==hv||sel&&sel.has(i)||hv>=0&&adj[hv].has(i);if(lab){cx.globalAlpha=dim?.25:.95;cx.fillStyle="#fff";cx.fillText(n.name||n.n.toUpperCase(),x,y-r-7)}});
+cx.globalAlpha=1}
+const text=()=>{if(selI<0)return"Click a role to light up its constellation · hover a star";const n=N[selI],l=[...adj[selI]].map(j=>N[j].n);return n.n+(n.hub?" — skills: ":" — used by: ")+l.join(", ")};
+const pick=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+cv.addEventListener("pointermove",e=>{if(e.pointerType=="touch")return;const[x,y]=pick(e),i=near(x,y,16);if(i!=hv){hv=i;cv.style.cursor=i>=0?"pointer":"";if(still)draw(0)}});
+cv.addEventListener("pointerleave",()=>{hv=-1;if(still)draw(0)});
+cv.addEventListener("pointerdown",e=>{const[x,y]=pick(e),i=near(x,y,20);if(i<0||i==selI){sel=null;selI=-1}else{selI=i;sel=new Set([i,...adj[i]])}info.textContent=text();if(still)draw(0)});
+const frame=t=>{if(!inView||!$("#home").classList.contains("on")){raf=0;return}step();N.forEach(n=>{n.x+=Math.sin(t*.0004+n.ph)*.0003;n.y+=Math.cos(t*.0005+n.ph)*.0003});draw(t);raf=requestAnimationFrame(frame)};
+const go=()=>{if(still||raf||!inView||!$("#home").classList.contains("on"))return;raf=requestAnimationFrame(frame)};
+new ResizeObserver(size).observe(st);new IntersectionObserver(es=>{inView=es[0].isIntersecting;go()},{rootMargin:"100px"}).observe(st);addEventListener("hashchange",()=>setTimeout(go,60));size()})();
+/* Router */
+const route=()=>{const h=(location.hash.slice(1)||"home");const id=document.getElementById(h)?h:"home";document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==id));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash=="#"+id));if(id=="profile")profile();scrollTo(0,0);if(id=="home")start()};
+addEventListener("hashchange",route);
+
+/* Springs: word reveal */
+const words=[];let raf=0;
+function reveal(el){const t=el.textContent;el.setAttribute("aria-label",t);el.innerHTML=t.split(" ").map(w=>`<span aria-hidden="true">${esc(w)}</span>`).join("");[...el.children].forEach((s,i)=>words.push({s,v:0,vel:0,at:performance.now()+i*110}))}
+function springs(now){let live=0;for(const w of words){if(now<w.at){live=1;continue}if(w.done)continue;live=1;for(let i=0;i<16;i++){const f=-90*(w.v-1)-26*w.vel;w.vel+=f/1000;w.v+=w.vel/1000}
+if(Math.abs(w.vel)<.001&&Math.abs(1-w.v)<.001){w.v=1;w.done=1}w.s.style.opacity=Math.min(1,w.v);w.s.style.transform=`translateY(${(1-w.v)*.35}em)`}
+if(live)raf=requestAnimationFrame(springs)}
+/* Map trace */
+const NODES=[[40,300,"Foundations"],[110,210,"Core skills"],[190,250,"AI tools"],[250,140,"Projects"],[340,170,"Portfolio"],[400,60,"Target role"]];
+function start(){words.length=0;const h=$("#h1");reveal(h);cancelAnimationFrame(raf);raf=requestAnimationFrame(springs);
+$("#nodes").innerHTML=NODES.map(n=>`<g class="nd" opacity=".25"><circle cx="${n[0]}" cy="${n[1]}" r="7" fill="var(--bg)" stroke="#02d2e3" stroke-width="2"/><text x="${n[0]+12}" y="${n[1]+4}">${n[2]}</text></g>`).join("");
+const tr=$("#trace"),nd=document.querySelectorAll(".nd"),t0=performance.now(),D=5000;(function f(now){const p=Math.min(1,(now-t0)/D),e=.5-Math.cos(Math.PI*p)/2;tr.style.strokeDashoffset=1-e;nd.forEach((g,i)=>{if(e>=i/(NODES.length-1)-.02)g.setAttribute("opacity",1)});if(p<1&&$("#home").classList.contains("on"))requestAnimationFrame(f)})(t0)}
+
+/* Contours (marching squares) */
+const cv=$("#cont"),cx=cv.getContext("2d");let t00=performance.now();
+const fld=(x,y,t)=>(Math.sin(x+t*.6)*.5+Math.sin(y*.85-t*.45)*.45+Math.sin((x+y)*.65+t*.35)*.35+Math.sin((x-y)*.95-t*.55)*.25)*.5+.5;
+function contours(){const dpr=Math.min(devicePixelRatio,2),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+const t=(performance.now()-t00)/1000*1.66,C=W>=H?72:Math.max(8,Math.round(72*W/H)),Rw=Math.max(8,Math.round(C*H/W)),sx=W/C,sy=H/Rw,as=W/H,v=[];
+for(let j=0;j<=Rw;j++)for(let i=0;i<=C;i++){const nx=((i/C)*2-1)*as*3.8,ny=((j/Rw)*2-1)*3.8;v[j*(C+1)+i]=fld(nx+Math.sin(ny*.8+t*.7)*.37,ny+Math.cos(nx*.7-t*.6)*.37,t)*2.5}
+cx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--cont");cx.lineWidth=1;cx.beginPath();
+for(let L=.5;L<2.5;L++)for(let j=0;j<Rw;j++)for(let i=0;i<C;i++){const a=v[j*(C+1)+i],b=v[j*(C+1)+i+1],c=v[(j+1)*(C+1)+i+1],d=v[(j+1)*(C+1)+i],k=(a>L?8:0)|(b>L?4:0)|(c>L?2:0)|(d>L?1:0);if(!k||k==15)continue;
+const x=i*sx,y=j*sy,T=[x+sx*(L-a)/(b-a),y],Rt=[x+sx,y+sy*(L-b)/(c-b)],B=[x+sx*(L-d)/(c-d),y+sy],Lf=[x,y+sy*(L-a)/(d-a)],s=(p,q)=>{cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])};
+({1:[Lf,B],14:[Lf,B],2:[B,Rt],13:[B,Rt],3:[Lf,Rt],12:[Lf,Rt],4:[T,Rt],11:[T,Rt],6:[T,B],9:[T,B],7:[Lf,T],8:[Lf,T]})[k]?s(...({1:[Lf,B],14:[Lf,B],2:[B,Rt],13:[B,Rt],3:[Lf,Rt],12:[Lf,Rt],4:[T,Rt],11:[T,Rt],6:[T,B],9:[T,B],7:[Lf,T],8:[Lf,T]})[k]):(k==5?(s(Lf,T),s(B,Rt)):(s(Lf,B),s(T,Rt)))}
+cx.stroke()}
+let last=0;(function loop(n){if(n-last>40&&$("#home").classList.contains("on")&&!matchMedia("(prefers-reduced-motion:reduce)").matches){last=n;contours()}requestAnimationFrame(loop)})(0);
+/* Chequered seam */
+const sc=$("#seam"),sg=sc.getContext("2d"),nz=(x,y)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
+function seam(){const W=sc.clientWidth,H=sc.clientHeight;if(!W)return;const r=Math.min(devicePixelRatio,2);sc.width=W*r;sc.height=H*r;sg.setTransform(r,0,0,r,0,0);sg.clearRect(0,0,W,H);
+const rc=sc.parentElement.getBoundingClientRect(),p=Math.min(1,Math.max(0,1-rc.top/innerHeight)),cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue("--bg"),cell=24,cols=Math.ceil(W/cell),rows=Math.ceil(H/cell),lift=p*2;
+for(let y=0;y<rows;y++){const d=y/Math.max(1,rows-1)+lift;if(d>1)break;const solid=d<=.16,fade=Math.max(0,Math.min(1,1-(d-.16)/.84));if(!solid&&fade<=0)break;
+for(let x=0;x<cols;x++){if(!solid){if((x+y)%2)continue;if(nz(x,y)>fade)continue}sg.fillStyle=!solid&&nz(x+101,y+57)<.06?"#02d2e3":bg;sg.fillRect(x*cell,y*cell,cell,cell)}}}
+addEventListener("scroll",()=>{if($("#home").classList.contains("on"))seam()},{passive:true});addEventListener("resize",()=>{seam()});
+route();seam();
+</script></body></html>
